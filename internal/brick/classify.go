@@ -15,17 +15,14 @@ func WrapRetryable(op string, err error) error {
 	if strings.TrimSpace(op) == "" {
 		op = "op"
 	}
-	return fmt.Errorf("%s: %w", op, ErrRetryable)
+	return fmt.Errorf("%s: %w: %w", op, ErrRetryable, err)
 }
 
 func IsRetryable(err error) bool {
 	if err == nil {
 		return false
 	}
-	if err == ErrRetryable {
-		return true
-	}
-	return false
+	return errors.Is(err, ErrRetryable)
 }
 
 func ClassifyOutcome(err error) string {
@@ -33,9 +30,6 @@ func ClassifyOutcome(err error) string {
 		return "ok"
 	}
 	if IsRetryable(err) {
-		return "retry"
-	}
-	if errors.Is(err, ErrRetryable) {
 		return "retry"
 	}
 	return "terminal"
